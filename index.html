@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic OS — Desktop Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #6366F1;
+  --primary-hover: #818CF8;
+  --primary-muted: rgba(99,102,241,0.13);
+  --secondary: #06B6D4;
+  --accent: #F59E0B;
+  --error: #EF4444;
+  --success: #22C55E;
+  --warning: #F59E0B;
+  --info: #3B82F6;
+  --bg: #0A0A0F;
+  --surface: #14141F;
+  --surface-elevated: #1C1C2E;
+  --surface-hover: #252540;
+  --border: #2A2A45;
+  --border-light: #3A3A5C;
+  --text-primary: #F1F1F6;
+  --text-secondary: #A0A0C0;
+  --text-muted: #6B6B8D;
+  --terminal-bg: #050510;
+  --terminal-text: #39FF14;
+  --font-ui: 'Inter', -apple-system, sans-serif;
+  --font-code: 'JetBrains Mono', 'SF Mono', monospace;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-ui);
+  background: var(--bg);
+  color: var(--text-primary);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── Title Bar ─── */
+.titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  -webkit-app-region: drag;
+  user-select: none;
+}
+.titlebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+}
+.titlebar-brand .logo {
+  width: 20px; height: 20px;
+  background: var(--primary);
+  border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.6rem; color: white; font-weight: 700;
+}
+.titlebar-actions {
+  display: flex; gap: 8px; -webkit-app-region: no-drag;
+}
+.titlebar-btn {
+  width: 12px; height: 12px; border-radius: 50%; border: none; cursor: pointer;
+}
+.titlebar-btn.close { background: var(--error); }
+.titlebar-btn.minimize { background: var(--accent); }
+.titlebar-btn.maximize { background: var(--success); }
+
+/* ─── Layout ─── */
+.app-layout {
+  display: flex; flex: 1; overflow: hidden;
+}
+
+/* ─── Sidebar ─── */
+.sidebar {
+  width: 220px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; padding: 12px 8px; gap: 2px;
+}
+.sidebar-section-title {
+  font-size: 0.65rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--text-muted); padding: 8px 12px 4px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; border-radius: var(--radius-md);
+  font-size: 0.8125rem; color: var(--text-secondary); cursor: pointer;
+  transition: all 0.15s;
+}
+.nav-item:hover { background: var(--surface-hover); color: var(--text-primary); }
+.nav-item.active { background: var(--primary-muted); color: var(--primary); }
+
+/* ─── Main Content ─── */
+.main-content {
+  flex: 1; display: flex; flex-direction: column; overflow: hidden;
+}
+
+/* ─── Agent Dashboard ─── */
+.dashboard {
+  flex: 1; padding: 24px; overflow-y: auto;
+}
+.dashboard-header {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;
+}
+.dashboard-title {
+  font-size: 1.5rem; font-weight: 600;
+}
+.dashboard-actions {
+  display: flex; gap: 8px;
+}
+
+/* ─── Agent Cards Grid ─── */
+.agent-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px; margin-bottom: 24px;
+}
+.agent-card {
+  background: var(--surface); border-radius: var(--radius-lg); padding: 16px;
+  border: 1px solid var(--border); transition: all 0.2s; cursor: pointer;
+}
+.agent-card:hover {
+  background: var(--surface-hover); border-color: var(--primary-muted);
+  box-shadow: 0 0 20px rgba(99,102,241,0.1);
+}
+.agent-card-header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+}
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+}
+.status-dot.active { background: var(--success); box-shadow: 0 0 6px var(--success); }
+.status-dot.idle { background: var(--text-muted); }
+.status-dot.error { background: var(--error); box-shadow: 0 0 6px var(--error); }
+.status-dot.processing { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.agent-card-name { font-weight: 600; font-size: 0.875rem; }
+.agent-card-type { font-size: 0.75rem; color: var(--text-muted); }
+.agent-card-desc { font-size: 0.8125rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px; }
+.agent-card-footer { display: flex; justify-content: space-between; align-items: center; }
+.agent-card-badge {
+  font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+  padding: 2px 8px; border-radius: 999px; background: var(--primary-muted); color: var(--primary);
+}
+.agent-card-time { font-size: 0.6875rem; color: var(--text-muted); }
+
+/* ─── Terminal ─── */
+.terminal-panel {
+  background: var(--terminal-bg); border-top: 1px solid var(--border);
+  font-family: var(--font-code); font-size: 0.75rem; line-height: 1.5;
+  height: 200px; display: flex; flex-direction: column;
+}
+.terminal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 16px; background: rgba(255,255,255,0.03);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.terminal-title { font-size: 0.6875rem; color: var(--terminal-text); font-weight: 500; }
+.terminal-actions { display: flex; gap: 6px; }
+.terminal-btn {
+  background: transparent; border: 1px solid rgba(57,255,20,0.2); color: var(--terminal-text);
+  font-size: 0.625rem; padding: 2px 8px; border-radius: 3px; cursor: pointer;
+  font-family: var(--font-code);
+}
+.terminal-btn:hover { background: rgba(57,255,20,0.1); }
+.terminal-body {
+  flex: 1; padding: 12px 16px; overflow-y: auto;
+  color: var(--terminal-text);
+}
+.terminal-line { margin-bottom: 2px; }
+.terminal-line .prompt { color: #39FF14; }
+.terminal-line .timestamp { color: rgba(57,255,20,0.4); }
+.terminal-line .output { color: rgba(57,255,20,0.8); }
+.terminal-line .error { color: #FF4444; }
+.terminal-cursor::after {
+  content: "█"; animation: blink 1s step-end infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ─── Buttons ─── */
+.btn {
+  font-family: var(--font-ui); font-size: 0.75rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  padding: 8px 16px; border-radius: var(--radius-md); border: none; cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-primary {
+  background: var(--primary); color: white;
+}
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-secondary {
+  background: transparent; color: var(--text-primary);
+  border: 1px solid var(--primary);
+}
+.btn-secondary:hover { background: var(--primary-muted); color: var(--primary-hover); }
+.btn-ghost {
+  background: transparent; color: var(--text-secondary); padding: 6px 12px;
+}
+.btn-ghost:hover { background: var(--surface-hover); color: var(--text-primary); }
+
+/* ─── Stats Bar ─── */
+.stats-bar {
+  display: flex; gap: 24px; padding: 12px 0; margin-bottom: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px;
+}
+.stat-value { font-size: 1.25rem; font-weight: 700; color: var(--text-primary); }
+.stat-label { font-size: 0.6875rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* ─── Toast ─── */
+.toast-container { position: fixed; bottom: 220px; right: 16px; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  padding: 8px 16px; border-radius: var(--radius-md); font-size: 0.8125rem;
+  backdrop-filter: blur(8px);
+}
+.toast.success { background: rgba(34,197,94,0.13); color: var(--success); border: 1px solid var(--success); }
+.toast.info { background: rgba(59,130,246,0.13); color: var(--info); border: 1px solid var(--info); }
+.toast.error { background: rgba(239,68,68,0.13); color: var(--error); border: 1px solid var(--error); }
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-light); }
+</style>
+</head>
+<body>
+
+<!-- Title Bar -->
+<div class="titlebar">
+  <div class="titlebar-brand">
+    <div class="logo">A</div>
+    Agentic OS
+  </div>
+  <div class="titlebar-actions">
+    <div class="titlebar-btn minimize"></div>
+    <div class="titlebar-btn maximize"></div>
+    <div class="titlebar-btn close"></div>
+  </div>
+</div>
+
+<!-- App Layout -->
+<div class="app-layout">
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-section-title">Workspace</div>
+    <div class="nav-item active">
+      <span>🤖</span> Agents
+    </div>
+    <div class="nav-item">
+      <span>💬</span> Chat
+    </div>
+    <div class="nav-item">
+      <span>📝</span> Notes
+    </div>
+    <div class="nav-item">
+      <span>🛡️</span> Security
+    </div>
+    <div class="nav-item">
+      <span>📊</span> Analytics
+    </div>
+
+    <div class="sidebar-section-title" style="margin-top:16px">Tools</div>
+    <div class="nav-item">
+      <span>📑</span> NotebookLM
+    </div>
+    <div class="nav-item">
+      <span>🎨</span> Stitch Design
+    </div>
+    <div class="nav-item">
+      <span>🤖</span> Gemini
+    </div>
+    <div class="nav-item">
+      <span>⚙️</span> Settings
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="main-content">
+
+    <!-- Dashboard -->
+    <div class="dashboard">
+
+      <div class="dashboard-header">
+        <h1 class="dashboard-title">Agent Dashboard</h1>
+        <div class="dashboard-actions">
+          <button class="btn btn-secondary">+ New Agent</button>
+          <button class="btn btn-primary">Deploy All</button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-bar">
+        <div class="stat">
+          <span class="stat-value">7</span>
+          <span class="stat-label">Active Agents</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">3</span>
+          <span class="stat-label">Processing</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">1.2K</span>
+          <span class="stat-label">Tasks Today</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">99.8%</span>
+          <span class="stat-label">Uptime</span>
+        </div>
+      </div>
+
+      <!-- Agent Cards -->
+      <div class="agent-grid">
+
+        <div class="agent-card">
+          <div class="agent-card-header">
+            <div class="status-dot active"></div>
+            <div>
+              <div class="agent-card-name">Aether</div>
+              <div class="agent-card-type">Orchestrator</div>
+            </div>
+          </div>
+          <div class="agent-card-desc">Primary orchestrator — routes tasks across the agent fleet. Connected to DeepSeek, Grok, Nous, and NVIDIA providers.</div>
+          <div class="agent-card-footer">
+            <span class="agent-card-badge">DeepSeek v4</span>
+            <span class="agent-card-time">Active 12m</span>
+          </div>
+        </div>
+
+        <div class="agent-card">
+          <div class="agent-card-header">
+            <div class="status-dot processing"></div>
+            <div>
+              <div class="agent-card-name">Nexus</div>
+              <div class="agent-card-type">Research Agent</div>
+            </div>
+          </div>
+          <div class="agent-card-desc">Web research and intelligence gathering. Browses, extracts, and synthesizes information from multiple sources.</div>
+          <div class="agent-card-footer">
+            <span class="agent-card-badge">Processing</span>
+            <span class="agent-card-time">Started 3m ago</span>
+          </div>
+        </div>
+
+        <div class="agent-card">
+          <div class="agent-card-header">
+            <div class="status-dot active"></div>
+            <div>
+              <div class="agent-card-name">Sentinel</div>
+              <div class="agent-card-type">Security Agent</div>
+            </div>
+          </div>
+          <div class="agent-card-desc">Network monitoring and security assessment. Runs BlackArch tools for authorized testing and vulnerability scanning.</div>
+          <div class="agent-card-footer">
+            <span class="agent-card-badge">BlackArch</span>
+            <span class="agent-card-time">Idle</span>
+          </div>
+        </div>
+
+        <div class="agent-card">
+          <div class="agent-card-header">
+            <div class="status-dot idle"></div>
+            <div>
+              <div class="agent-card-name">Cipher</div>
+              <div class="agent-card-type">Code Agent</div>
+            </div>
+          </div>
+          <div class="agent-card-desc">Full-stack development agent. Writes, tests, and deploys code across your projects with multi-language support.</div>
+          <div class="agent-card-footer">
+            <span class="agent-card-badge">Python/TS</span>
+            <span class="agent-card-time">Last active 2h ago</span>
+          </div>
+        </div>
+
+        <div class="agent-card">
+          <div class="agent-card-header">
+            <div class="status-dot active"></div>
+            <div>
+              <div class="agent-card-name">Chronicle</div>
+              <div class="agent-card-type">Memory Agent</div>
+            </div>
+          </div>
+          <div class="agent-card-desc">Persistent memory and knowledge management. Syncs with Obsidian vault, Telegram, and Google NotebookLM.</div>
+          <div class="agent-card-footer">
+            <span class="agent-card-badge">184 files</span>
+            <span class="agent-card-time">Synced 1m ago</span>
+          </div>
+        </div>
+
+        <div class="agent-card">
+          <div class="agent-card-header">
+            <div class="status-dot error"></div>
+            <div>
+              <div class="agent-card-name">Forge</div>
+              <div class="agent-card-type">Design Agent</div>
+            </div>
+          </div>
+          <div class="agent-card-desc">UI/UX design generation using Stitch DESIGN.md tokens. Creates beautiful interfaces from natural language prompts.</div>
+          <div class="agent-card-footer">
+            <span class="agent-card-badge">Error</span>
+            <span class="agent-card-time">API quota exceeded</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Terminal -->
+    <div class="terminal-panel">
+      <div class="terminal-header">
+        <span class="terminal-title">Agent Terminal [aether@agentic-os]</span>
+        <div class="terminal-actions">
+          <button class="terminal-btn">Clear</button>
+          <button class="terminal-btn">Collapse</button>
+        </div>
+      </div>
+      <div class="terminal-body">
+        <div class="terminal-line"><span class="timestamp">[14:23:01]</span> <span class="prompt">aether@os:~$</span> <span class="output">Agent fleet initialized. 7 agents online.</span></div>
+        <div class="terminal-line"><span class="timestamp">[14:23:04]</span> <span class="prompt">aether@os:~$</span> <span class="output">Nexus: Research task assigned — analyzing AI market trends</span></div>
+        <div class="terminal-line"><span class="timestamp">[14:23:12]</span> <span class="prompt">aether@os:~$</span> <span class="output">Chronicle: Memory sync complete — 184 files indexed in vault</span></div>
+        <div class="terminal-line"><span class="timestamp">[14:23:18]</span> <span class="prompt">aether@os:~$</span> <span class="output">Sentinel: Network scan complete — 0 threats detected on LAN</span></div>
+        <div class="terminal-line"><span class="timestamp">[14:23:25]</span> <span class="prompt">aether@os:~$</span> <span class="error">Forge: ERROR — Stitch API quota exceeded. Retrying in 60s.</span></div>
+        <div class="terminal-line"><span class="timestamp">[14:23:30]</span> <span class="prompt">aether@os:~$</span> <span class="output">Monitoring agent health...</span></div>
+        <div class="terminal-line"><span class="prompt">aether@os:~$</span> <span class="terminal-cursor"></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container">
+  <div class="toast success">Chronicle: Memory sync complete</div>
+</div>
+
+</body>
+</html>
